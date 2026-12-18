@@ -39,6 +39,8 @@ export default defineRouter((/* { store, ssrContext } */) => {
   const auth = useAuthStore()
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     next({ name: 'login', query: { redirect: to.fullPath } })
+  } else if (to.name === 'login' && auth.isAuthenticated) {
+    next({ name: 'home' })
   } else {
     next()
   }

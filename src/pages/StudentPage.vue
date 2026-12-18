@@ -62,6 +62,9 @@ function enrollmentColor(status) {
         <div v-if="student.status === 'expelled'" class="text-caption text-negative">
           Причина отчисления: {{ student.expelledReason }}
         </div>
+        <div v-if="student.status === 'leave'" class="text-caption text-negative">
+          Дата окончания отпуска: {{ student.leaveEndDate }}
+        </div>
       </q-card-section>
     </q-card>
     <q-banner v-else class="bg-negative text-white">

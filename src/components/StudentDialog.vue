@@ -17,6 +17,7 @@ const form = reactive({
   enrollmentDate: '',
   status: 'active',
   expelledReason: '',
+  leaveEndDate: '',
 })
 
 watch(
@@ -29,6 +30,7 @@ watch(
       enrollmentDate: student?.enrollmentDate ?? '',
       status: student?.status ?? 'active',
       expelledReason: student?.expelledReason ?? '',
+      leaveEndDate: student?.leaveEndDate ?? '',
     })
   },
   { immediate: true }
@@ -49,10 +51,23 @@ const gradeRules = [
   (val) => (Number(val) >= 0 && Number(val) <= 100) || 'Оценка от 0 до 100'
 ]
 
+const enrollmentDateRules = [
+  (val) => !!val || 'Укажите дату',
+  (val) => !val || new Date(val) <= new Date() || 'Дата не может быть в будущем',
+]
+
 const expelledReasonRules = [
   (val) => {
     if (form.status !== 'expelled') return true
     return (val && val.trim().length > 0) || 'Укажите причину отчисления'
+  },
+]
+
+const leaveEndDateRules = [
+  (val) => {
+    if (form.status !== 'leave') return true
+    if (!val) return 'Укажите дату окончания отпуска'
+    return new Date(val) > new Date() || 'Дата окончания должна быть в будущем'
   },
 ]
 
@@ -64,14 +79,15 @@ function onSubmit() {
     group: form.group,
     enrollmentDate: form.enrollmentDate,
     status: form.status,
-    expelledReason: form.expelledReason,
+    expelledReason: form.status === 'expelled' ? form.expelledReason.trim() : '',
+    leaveEndDate: form.status === 'leave' ? form.leaveEndDate : '',
   })
 }
 </script>
 
 <template>
   <q-dialog v-model="show" persistent>
-    <q-card style="min-width: 340px">
+    <q-card style="min-width: 380px; max-width: 520px">
       <q-card-section>
         <div class="text-h6">
           {{ student ? 'Редактирование' : 'Новый студент' }}
@@ -79,12 +95,13 @@ function onSubmit() {
       </q-card-section>
       <q-form @submit="onSubmit">
         <q-card-section class="q-gutter-md">
-          <q-input v-model="form.name" label="Имя" outlined autofocus :rules="nameRules" />
-          <q-input v-model="form.grade" label="Оценка (0-100)" type="number" outlined :rules="gradeRules" />
+          <q-input v-model="form.name" label="Имя" outlined autofocus :rules="nameRules" :disable="saving" />
+          <q-input v-model="form.grade" label="Оценка (0-100)" type="number" outlined :rules="gradeRules"
+            :disable="saving" />
           <q-select v-model="form.group" :options="groupOptions" label="Группа *" emit-value map-options outlined
-            :rules="[(val) => !!val || 'Выберите группу']" />
-          <q-input v-model="form.enrollmentDate" label="Дата поступления *" outlined
-            :rules="[(val) => !!val || 'Укажите дату']">
+            :rules="[(val) => !!val || 'Выберите группу']" :disable="saving" />
+          <q-input v-model="form.enrollmentDate" label="Дата поступления *" outlined :rules="enrollmentDateRules"
+            :disable="saving">
             <template #append>
               <q-icon name="event" class="cursor-pointer">
                 <q-popup-proxy cover transition-show="scale" transition-hide="scale">
@@ -103,7 +120,21 @@ function onSubmit() {
             { label: 'Отчислен', value: 'expelled' },
           ]" color="primary" inline />
           <q-input v-if="form.status === 'expelled'" v-model="form.expelledReason" label="Причина отчисления *" outlined
-            :rules="expelledReasonRules" />
+            :rules="expelledReasonRules" :disable="saving" />
+          <q-input v-if="form.status === 'leave'" v-model="form.leaveEndDate" label="Дата окончания отпуска *" outlined
+            :rules="leaveEndDateRules" :disable="saving">
+            <template #append>
+              <q-icon name="event" class="cursor-pointer">
+                <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                  <q-date v-model="form.leaveEndDate" mask="YYYY-MM-DD" :options="(d) => new Date(d) > new Date()">
+                    <div class="row items-center justify-end">
+                      <q-btn v-close-popup label="Закрыть" color="primary" flat />
+                    </div>
+                  </q-date>
+                </q-popup-proxy>
+              </q-icon>
+            </template>
+          </q-input>
         </q-card-section>
         <q-card-actions align="right">
           <q-btn flat label="Отмена" v-close-popup :disable="saving" />

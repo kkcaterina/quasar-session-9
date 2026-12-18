@@ -1,17 +1,23 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
-import { useLocalStorage } from '@vueuse/core'
+import { computed } from 'vue'
+import { useLocalStorage, StorageSerializers } from '@vueuse/core'
 import { findUser } from '../api/auth'
 
 export const useAuthStore = defineStore('auth', () => {
-  const user = useLocalStorage('auth-user', null)
+  const user = useLocalStorage('auth-user', null, {
+    serializer: StorageSerializers.object,
+  })
 
   const isAuthenticated = computed(() => user.value !== null)
 
   async function login(username, password) {
     const found = await findUser(username, password)
     if (!found) throw new Error('Неверный логин или пароль')
-    user.value = { id: found.id, username: found.username, name: found.name }
+    user.value = {
+      id: found.id,
+      username: found.username,
+      name: found.name || found.username,
+    }
   }
 
   function logout() {

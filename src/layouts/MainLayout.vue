@@ -5,19 +5,18 @@ import { useStudentsStore } from '../stores/students'
 import { useAuthStore } from '../stores/auth'
 import { useRouter } from 'vue-router'
 
-const store = useStudentsStore()
-onMounted(() => store.loadStudents())
-
 const leftDrawerOpen = ref(false)
+const store = useStudentsStore()
+const auth = useAuthStore()
+const router = useRouter()
+
+onMounted(() => store.loadStudents())
 
 const links = [
   { label: 'Главная', icon: 'home', to: '/', exact: true },
   { label: 'Студенты', icon: 'people', to: '/students' },
   { label: 'О курсе', icon: 'info', to: '/about' },
 ]
-
-const auth = useAuthStore()
-const router = useRouter()
 
 function onLogout() {
   auth.logout()
@@ -31,16 +30,52 @@ function onLogout() {
       <q-toolbar>
         <q-btn flat round icon="menu" @click="leftDrawerOpen = !leftDrawerOpen" />
         <q-toolbar-title>Управление студентами</q-toolbar-title>
-        <q-btn v-if="auth.isAuthenticated" flat label="Выйти" @click="onLogout" />
+        <q-btn
+          v-if="auth.isAuthenticated"
+          flat
+          no-caps
+          icon="person"
+          :label="auth.user.name || auth.user.username"
+          class="q-mr-sm"
+        >
+          <q-menu>
+            <q-list style="min-width: 180px">
+              <q-item>
+                <q-item-section>
+                  <q-item-label>{{ auth.user.name }}</q-item-label>
+                  <q-item-label caption>{{ auth.user.username }}</q-item-label>
+                </q-item-section>
+              </q-item>
+              <q-separator />
+              <q-item clickable v-close-popup @click="onLogout">
+                <q-item-section avatar><q-icon name="logout" /></q-item-section>
+                <q-item-section>Выйти</q-item-section>
+              </q-item>
+            </q-list>
+          </q-menu>
+        </q-btn>
+        <q-btn
+          v-else
+          flat
+          no-caps
+          icon="login"
+          label="Войти"
+          :to="{ name: 'login' }"
+        />
       </q-toolbar>
     </q-header>
     <q-drawer v-model="leftDrawerOpen" show-if-above bordered>
       <q-list>
-        <q-item v-for="link in links" :key="link.label" clickable v-ripple :to="link.to" :exact="link.exact"
-          active-class="text-primary">
-          <q-item-section avatar>
-            <q-icon :name="link.icon" />
-          </q-item-section>
+        <q-item
+          v-for="link in links"
+          :key="link.label"
+          clickable
+          v-ripple
+          :to="link.to"
+          :exact="link.exact"
+          active-class="text-primary"
+        >
+          <q-item-section avatar><q-icon :name="link.icon" /></q-item-section>
           <q-item-section>{{ link.label }}</q-item-section>
         </q-item>
       </q-list>
@@ -49,7 +84,8 @@ function onLogout() {
       <q-banner v-if="store.error" class="bg-red-1 text-negative">
         {{ store.error }}
         <template #action>
-          <q-btn flat label="Обновить данные" :disable="store.busy" @click="store.loadStudents()" />
+          <q-btn flat label="Обновить данные" :disable="store.busy"
+            @click="store.loadStudents()" />
         </template>
       </q-banner>
       <router-view />

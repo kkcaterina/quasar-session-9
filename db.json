@@ -7,7 +7,8 @@
       "group": "ИВТ-101",
       "enrollmentDate": "2024-09-01",
       "status": "active",
-      "expelledReason": ""
+      "expelledReason": "",
+      "leaveEndDate": ""
     },
     {
       "id": 2,
@@ -16,10 +17,16 @@
       "group": "ИВТ-102",
       "enrollmentDate": "2023-09-01",
       "status": "leave",
-      "expelledReason": ""
+      "expelledReason": "",
+      "leaveEndDate": "2026-12-23"
     }
   ],
   "users": [
-    { "id": 1, "username": "teacher", "password": "12345", "name": "Преподаватель" }
+    {
+      "id": 1,
+      "username": "teacher",
+      "password": "12345",
+      "name": "Преподаватель"
+    }
   ]
 }
